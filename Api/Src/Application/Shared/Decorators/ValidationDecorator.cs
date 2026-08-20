@@ -1,0 +1,72 @@
+using Application.Shared.Contracts.Cqrs;
+using Domain.Shared.Results;
+using Domain.Shared.Results.Errors;
+using FluentValidation;
+using FluentValidation.Results;
+
+namespace Application.Shared.Decorators;
+
+internal static class ValidationDecorator
+{
+
+    internal class CommandHandler<TCommand>(
+        IList<IValidator<TCommand>> validators,
+        ICommandHandler<TCommand> handler)
+        : ICommandHandler<TCommand> 
+        where TCommand : Command
+    {
+        public async Task<Result> Handle(TCommand command, CancellationToken ct)
+        {
+            var failures = await ValidateAsync(command, validators, ct);
+
+            if(failures.Length == 0)
+                return await handler.Handle(command, ct);
+
+            return failures.ToValidationError();
+        }
+    }
+
+    internal class CommandHandler<TCommand, TResponse>(
+        IList<IValidator<TCommand>> validators,
+        ICommandHandler<TCommand, TResponse> handler) 
+        : ICommandHandler<TCommand, TResponse> 
+        where TCommand : Command
+        where TResponse : Response
+    {
+        public async Task<Result<TResponse>> Handle(TCommand command, CancellationToken ct)
+        {
+            var failures = await ValidateAsync(command, validators, ct);
+
+            if(failures.Length == 0)
+                return await handler.Handle(command, ct);
+
+            return failures.ToValidationError();
+        }
+    }
+
+
+
+    private static async Task<ValidationFailure[]> ValidateAsync<TCommand>(
+        TCommand command,
+        IList<IValidator<TCommand>> validators,
+        CancellationToken ct
+    )
+    {
+        if (!validators.Any())
+            return [];
+        
+        var context = new ValidationContext<TCommand>(command);
+
+        var validationResults = await Task.WhenAll(validators.Select(v => v.ValidateAsync(context, ct)));
+    
+        var validationFailures = validationResults.Where(r => !r.IsValid).SelectMany(r => r.Errors).ToArray();
+
+        return validationFailures;
+    }
+
+    private static ValidationProblemError ToValidationError(this ValidationFailure[] failures) => 
+        new(
+            failures.GroupBy(f => f.PropertyName)
+                .ToDictionary(g => g.Key, g => g.Select(f => f.ErrorMessage).ToArray())
+        );
+}

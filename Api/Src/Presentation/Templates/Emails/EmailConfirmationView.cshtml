@@ -1,0 +1,43 @@
+<h2 style="margin-top:0; font-size:20px; color:#101e22;">
+    Confirm Your Email Address
+</h2>
+
+<p>
+    Hello <strong>@Model.RecipientName</strong>,
+</p>
+
+<p>
+    Welcome to <strong>MedConnect</strong> 👩‍⚕️👨‍⚕️<br/>
+    To activate your account and start connecting with certified doctors,
+    please confirm your email address.
+</p>
+
+<!-- CTA Button -->
+<table cellpadding="0" cellspacing="0" style="margin:35px 0;">
+    <tr>
+        <td align="center">
+            <a href="@Model.ConfirmationLink"
+               style="
+                display:inline-block;
+                padding:16px 34px;
+                background-color:#ff6f3c;
+                color:#ffffff;
+                text-decoration:none;
+                font-weight:600;
+                font-size:15px;
+                border-radius:50px;
+                box-shadow:0 6px 20px rgba(255,111,60,0.3);">
+                Verify My Email
+            </a>
+        </td>
+    </tr>
+</table>
+
+<p style="margin-top:25px;">
+    This link will expire in <strong>24 hours</strong>.
+</p>
+
+<p style="font-size:13px; color:#6b7c85; margin-top:30px;">
+    For your security, MedConnect requires email verification before allowing access
+    to appointments and medical consultations.
+</p>

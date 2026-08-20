@@ -1,0 +1,98 @@
+﻿services:
+  streamix.volumes-init:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    user: root
+    command: >
+      sh -c "chown -R 1654:1654 /keys"
+    volumes:
+      - dataprotection-keys:/keys
+  
+  streamix.api:
+    container_name: streamix-api
+    image: streamix-api
+    build:
+      context: ./Api
+      dockerfile: Dockerfile
+    depends_on:
+      streamix.volumes-init:
+        condition: service_completed_successfully
+      streamix.database:
+          condition: service_healthy
+      streamix.redis:
+          condition: service_healthy
+      streamix.rabbitmq:
+          condition: service_healthy
+    ports:
+      - "${API_HTTP_PORT}:5000"
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_HTTP_PORTS: "${API_HTTP_PORT}"
+      
+      CONNECTIONSTRINGS__PGSQL: "Server=streamix.database;Port=5432;Database=Streamix;User Id=sa;Password=${POSTGRES_PASSWORD};TrustServerCertificate=True;"
+      CONNECTIONSTRINGS__REDIS: "streamix.redis:6379,password=${REDIS_PASSWORD}"
+      CONNECTIONSTRINGS__RABBITMQ: "rabbitmq://sa:${RABBITMQ_PASSWORD}@streamix.rabbitmq:5672/"
+      
+      SMTP__USERNAME: "${SMTP_USERNAME}"
+      SMTP__PASSWORD: "${SMTP_PASSWORD}"
+      SMTP__EMAILSENDER: "${SMTP_EMAIL_SENDER}"
+      
+      JWT__KEY: "${JWT_KEY}"
+    volumes:
+      - dataprotection-keys:/home/app/.aspnet/DataProtection-Keys
+      
+  streamix.database:
+    container_name: streamix-postgres
+    image: postgres:18
+    environment:
+      POSTGRES_DB: Streamix
+      POSTGRES_USER: sa
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck: 
+      test: ["CMD-SHELL", "pg_isready -U sa -d Streamix"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    
+  streamix.redis:
+    container_name: streamix-redis
+    image: redis:8
+    command: redis-server --requirepass "${REDIS_PASSWORD}"
+    ports:
+      - "${REDIS_PORT}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    
+  streamix.rabbitmq:
+    container_name: streamix-rabbitmq 
+    image: rabbitmq:management
+    environment:
+      RABBITMQ_DEFAULT_USER: sa
+      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}"
+    ports:
+      - "${RABBITMQ_PORT}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  dataprotection-keys:
+  postgres-data:
+  redis-data:
+  rabbitmq-data:
