@@ -1,3 +1,5 @@
+using Application.Shared.Contracts.Emails;
+using Infrastructure.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,16 +11,18 @@ internal static class DependencyInjection
     {
         public IServiceCollection AddEmailServices(IConfiguration configuration)
         {
-            var smtp = configuration.GetSection(SmtpOptions.SmtpSection).Get<SmtpOptions>()
-                       ?? throw new InvalidOperationException("Smtp configuration is invalid");
-
-            services
-                .AddFluentEmail(smtp.EmailSender, smtp.SenderName)
-                .AddRazorRenderer()
-                .AddSmtpSender(smtp.Host, smtp.Port, smtp.UserName, smtp.Password);
+            services.Configure<SmtpOptions>(
+                configuration.GetSection(SmtpOptions.SectionName));
+            
+            services.AddSingleton<SmtpClientService>();
+            
+            services.Scan(s =>
+                s.FromAssemblies(AssemblyRef.Ref, Application.AssemblyRef.Ref)
+                    .AddClasses(t => t.AssignableTo(typeof(IEmailSender<>)), false)
+                    .AsImplementedInterfaces()
+                    .WithScopedLifetime());
             
             return services;
-            
         }
     }
 }

@@ -1,4 +1,5 @@
 using Domain.Users;
+using Humanizer;
 using MassTransit;
 using MassTransit.EntityFrameworkCoreIntegration;
 using Microsoft.AspNetCore.Identity;
@@ -15,8 +16,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
         
         modelBuilder.ApplyConfigurationsFromAssembly(AssemblyRef.Ref);
         
-        modelBuilder.AddOutboxMessageEntity(tb => tb.ToTable(nameof(OutboxMessage), "outbox"));
-        modelBuilder.AddInboxStateEntity(tb => tb.ToTable(nameof(InboxState), "outbox"));
-        modelBuilder.AddOutboxStateEntity(tb => tb.ToTable(nameof(OutboxState), "outbox"));
+        modelBuilder.AddOutboxMessageEntity(tb => tb.ToTable(nameof(OutboxMessage).Pluralize(), "outbox"));
+        modelBuilder.AddInboxStateEntity(tb => tb.ToTable(nameof(InboxState).Pluralize(), "outbox"));
+        modelBuilder.AddOutboxStateEntity(tb => tb.ToTable(nameof(OutboxState).Pluralize(), "outbox"));
     }
 };

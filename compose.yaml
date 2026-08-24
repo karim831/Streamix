@@ -3,9 +3,10 @@
     image: mcr.microsoft.com/dotnet/aspnet:10.0
     user: root
     command: >
-      sh -c "chown -R 1654:1654 /keys"
+      sh -c "chown -R 1654:1654 /keys /tmp"
     volumes:
       - dataprotection-keys:/keys
+      - tmp-data:/tmp
   
   streamix.api:
     container_name: streamix-api
@@ -16,12 +17,14 @@
     depends_on:
       streamix.volumes-init:
         condition: service_completed_successfully
-      streamix.database:
-          condition: service_healthy
+      streamix.database: 
+        condition: service_healthy
       streamix.redis:
-          condition: service_healthy
+        condition: service_healthy
       streamix.rabbitmq:
-          condition: service_healthy
+        condition: service_healthy
+      streamix.mailpit:
+        condition: service_healthy
     ports:
       - "${API_HTTP_PORT}:5000"
     environment:
@@ -32,13 +35,17 @@
       CONNECTIONSTRINGS__REDIS: "streamix.redis:6379,password=${REDIS_PASSWORD}"
       CONNECTIONSTRINGS__RABBITMQ: "rabbitmq://sa:${RABBITMQ_PASSWORD}@streamix.rabbitmq:5672/"
       
-      SMTP__USERNAME: "${SMTP_USERNAME}"
-      SMTP__PASSWORD: "${SMTP_PASSWORD}"
-      SMTP__EMAILSENDER: "${SMTP_EMAIL_SENDER}"
+      SMTP__HOST: "streamix.mailpit"
+      SMTP__PORT: 1025
+      SMTP__USERNAME: "${MP_SMTP_USERNAME}"
+      SMTP__PASSWORD: "${MP_SMTP_PASSWORD}"
       
       JWT__KEY: "${JWT_KEY}"
+      
+      OTP__KEY: "${OTP_KEY}"
     volumes:
       - dataprotection-keys:/home/app/.aspnet/DataProtection-Keys
+      - tmp-data:/app/tmp
       
   streamix.database:
     container_name: streamix-postgres
@@ -90,9 +97,31 @@
       timeout: 5s
       retries: 20
       start_period: 10s
-
+  
+  streamix.mailpit:
+    container_name: streamix-mailpit
+    image: axllent/mailpit:v1.31.0
+    environment:
+      MP_UI_AUTH: "${MP_UI_USERNAME}:${MP_UI_PASSWORD}"
+      MP_SMTP_AUTH: "${MP_SMTP_USERNAME}:${MP_SMTP_PASSWORD}"
+      MP_SMTP_AUTH_ALLOW_INSECURE: true
+      MP_DATABASE: /data/data.db
+    ports:
+      - ${MP_UI_PORT}:8025
+      - ${MP_SMTP_PORT}:1025
+    volumes:
+      - mailpit-data:/data
+    healthcheck:
+      test: [ "CMD", "/mailpit", "readyz" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    
 volumes:
+  tmp-data:
   dataprotection-keys:
   postgres-data:
   redis-data:
   rabbitmq-data:
+  mailpit-data:

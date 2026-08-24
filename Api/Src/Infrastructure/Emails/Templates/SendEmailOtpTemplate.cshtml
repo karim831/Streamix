@@ -1,0 +1,29 @@
+@using Application.Shared.Contracts.Emails.Otps;
+@using Infrastructure.Emails.Templates.Layouts
+@using RazorBlade
+
+@inherits RazorBlade.HtmlTemplate<SendEmailOtpModel>
+
+<h1 style="margin:0 0 24px; color:#18181b; font-size:24px;">
+    Verify your email
+</h1>
+
+<p style="margin:0 0 24px; color:#52525b; font-size:16px; line-height:1.6;">
+    Use the verification code below to continue with Streamix.
+</p>
+
+<div style="margin:32px 0; text-align:center;">
+    <span style="display:inline-block; padding:16px 28px; background-color:#f4f4f5; border-radius:8px; color:#18181b; font-size:32px; font-weight:bold; letter-spacing:8px;">
+        @Model.OtpCode
+    </span>
+</div>
+
+<p style="margin:24px 0 0; color:#a1a1aa; font-size:13px; line-height:1.5;">
+    If you didn't request this code, you can safely ignore this email.
+</p>
+
+@functions
+{
+    protected override HtmlLayout? CreateLayout()
+        => new EmailLayout() { Subject = Model.Subject };
+}

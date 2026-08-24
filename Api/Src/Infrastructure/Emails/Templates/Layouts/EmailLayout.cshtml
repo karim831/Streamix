@@ -1,0 +1,42 @@
+@inherits RazorBlade.HtmlLayout
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Subject</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f4f5; font-family:Arial,Helvetica,sans-serif;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f4f5; padding:40px 16px;">
+    <tr>
+        <td align="center">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px; background-color:#ffffff; border-radius:12px; overflow:hidden;">
+                <tr>
+                    <td style="padding:28px 40px; border-bottom:1px solid #e4e4e7;">
+                        <div style="color:#18181b; font-size:22px; font-weight:700;">Streamix</div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:40px;">
+                        @RenderBody()
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding:24px 40px; border-top:1px solid #e4e4e7;">
+                        <p style="margin:0; color:#a1a1aa; font-size:12px; line-height:1.5; text-align:center;">
+                            This is an automated email from Streamix. Please do not reply to this message.
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>
+
+@functions
+{
+    public required string Subject { get; init; }
+}

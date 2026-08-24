@@ -16,16 +16,17 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    await using var scope = app.Services.CreateAsyncScope();
-    var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    app.MapOpenApi();
+    app.UseSwaggerUI(ops =>
+    {
+        ops.SwaggerEndpoint("/openapi/v1.json", "Presentation | v1");
+    });
 
-    await context.Database.MigrateAsync();
+    await app.MigrateDatabaseAsync();
 }
 
-// app.UseCors();
 app.UseAuthentication();
 
-app.MapOpenApi();
 app.MapEndpoints();
 
 app.Run();

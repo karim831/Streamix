@@ -1,4 +1,5 @@
 using Presentation.Groups.Shared.Contracts;
+using Presentation.Groups.Shared.Contracts.MapperContract;
 
 namespace Presentation.Groups;
 

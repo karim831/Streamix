@@ -1,4 +1,4 @@
-namespace Presentation.Groups.Shared.Contracts;
+namespace Presentation.Groups.Shared.Contracts.MapperContract;
 
 public interface IEndpointMapper
 {

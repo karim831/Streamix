@@ -16,7 +16,7 @@ namespace Infrastructure.Persistence.Migrations
                 name: "outbox");
 
             migrationBuilder.CreateTable(
-                name: "InboxState",
+                name: "InboxStates",
                 schema: "outbox",
                 columns: table => new
                 {
@@ -35,12 +35,12 @@ namespace Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_InboxState", x => x.Id);
-                    table.UniqueConstraint("AK_InboxState_MessageId_ConsumerId", x => new { x.MessageId, x.ConsumerId });
+                    table.PrimaryKey("PK_InboxStates", x => x.Id);
+                    table.UniqueConstraint("AK_InboxStates_MessageId_ConsumerId", x => new { x.MessageId, x.ConsumerId });
                 });
 
             migrationBuilder.CreateTable(
-                name: "OutboxState",
+                name: "OutboxStates",
                 schema: "outbox",
                 columns: table => new
                 {
@@ -53,11 +53,11 @@ namespace Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_OutboxState", x => x.OutboxId);
+                    table.PrimaryKey("PK_OutboxStates", x => x.OutboxId);
                 });
 
             migrationBuilder.CreateTable(
-                name: "OutboxMessage",
+                name: "OutboxMessages",
                 schema: "outbox",
                 columns: table => new
                 {
@@ -86,57 +86,57 @@ namespace Infrastructure.Persistence.Migrations
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_OutboxMessage", x => x.SequenceNumber);
+                    table.PrimaryKey("PK_OutboxMessages", x => x.SequenceNumber);
                     table.ForeignKey(
-                        name: "FK_OutboxMessage_InboxState_InboxMessageId_InboxConsumerId",
+                        name: "FK_OutboxMessages_InboxStates_InboxMessageId_InboxConsumerId",
                         columns: x => new { x.InboxMessageId, x.InboxConsumerId },
                         principalSchema: "outbox",
-                        principalTable: "InboxState",
+                        principalTable: "InboxStates",
                         principalColumns: new[] { "MessageId", "ConsumerId" });
                     table.ForeignKey(
-                        name: "FK_OutboxMessage_OutboxState_OutboxId",
+                        name: "FK_OutboxMessages_OutboxStates_OutboxId",
                         column: x => x.OutboxId,
                         principalSchema: "outbox",
-                        principalTable: "OutboxState",
+                        principalTable: "OutboxStates",
                         principalColumn: "OutboxId");
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_InboxState_Delivered",
+                name: "IX_InboxStates_Delivered",
                 schema: "outbox",
-                table: "InboxState",
+                table: "InboxStates",
                 column: "Delivered");
 
             migrationBuilder.CreateIndex(
-                name: "IX_OutboxMessage_EnqueueTime",
+                name: "IX_OutboxMessages_EnqueueTime",
                 schema: "outbox",
-                table: "OutboxMessage",
+                table: "OutboxMessages",
                 column: "EnqueueTime");
 
             migrationBuilder.CreateIndex(
-                name: "IX_OutboxMessage_ExpirationTime",
+                name: "IX_OutboxMessages_ExpirationTime",
                 schema: "outbox",
-                table: "OutboxMessage",
+                table: "OutboxMessages",
                 column: "ExpirationTime");
 
             migrationBuilder.CreateIndex(
-                name: "IX_OutboxMessage_InboxMessageId_InboxConsumerId_SequenceNumber",
+                name: "IX_OutboxMessages_InboxMessageId_InboxConsumerId_SequenceNumber",
                 schema: "outbox",
-                table: "OutboxMessage",
+                table: "OutboxMessages",
                 columns: new[] { "InboxMessageId", "InboxConsumerId", "SequenceNumber" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_OutboxMessage_OutboxId_SequenceNumber",
+                name: "IX_OutboxMessages_OutboxId_SequenceNumber",
                 schema: "outbox",
-                table: "OutboxMessage",
+                table: "OutboxMessages",
                 columns: new[] { "OutboxId", "SequenceNumber" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_OutboxState_Created",
+                name: "IX_OutboxStates_Created",
                 schema: "outbox",
-                table: "OutboxState",
+                table: "OutboxStates",
                 column: "Created");
         }
 
@@ -144,15 +144,15 @@ namespace Infrastructure.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "OutboxMessage",
+                name: "OutboxMessages",
                 schema: "outbox");
 
             migrationBuilder.DropTable(
-                name: "InboxState",
+                name: "InboxStates",
                 schema: "outbox");
 
             migrationBuilder.DropTable(
-                name: "OutboxState",
+                name: "OutboxStates",
                 schema: "outbox");
         }
     }

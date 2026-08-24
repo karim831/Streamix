@@ -1,10 +1,11 @@
 namespace Infrastructure.Options;
 
-public record OtpOptions(
-    string Key, 
-    int Size,
-    int MaxAttempts, 
-    int DurationInMin)
+public sealed class OtpOptions
 {
-    public const string OtpSection = "Otp";
+    public const string SectionName = "Otp";
+
+    public string Key { get; init; } = null!;
+    public int Size { get; init; }
+    public int MaxAttempts { get; init; }
+    public int DurationInMin { get; init; }
 }

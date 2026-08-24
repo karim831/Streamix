@@ -2,6 +2,7 @@ using Application.Modules.Auth.Register;
 using Application.Shared.Contracts.Cqrs;
 using Presentation.Extensions;
 using Presentation.Groups.Shared.Contracts;
+using Presentation.Groups.Shared.Contracts.MapperContract;
 
 namespace Presentation.Groups.AuthGroup.Endpoints;
 

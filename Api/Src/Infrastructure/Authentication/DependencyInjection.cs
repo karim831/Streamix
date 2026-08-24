@@ -26,7 +26,7 @@ internal static class DependencyInjection
 
         private IServiceCollection AddJwtServices(IConfiguration configuration)
         {
-            var jwtSection = configuration.GetRequiredSection(JwtOptions.JwtSection);
+            var jwtSection = configuration.GetRequiredSection(JwtOptions.SectionName);
 
             var jwt = jwtSection.Get<JwtOptions>()
                       ?? throw new InvalidOperationException("Jwt section can't be bound.");
@@ -67,7 +67,7 @@ internal static class DependencyInjection
             
 
             services.Configure<OtpOptions>(
-                configuration.GetSection(OtpOptions.OtpSection));
+                configuration.GetSection(OtpOptions.SectionName));
             
             return services;
         }

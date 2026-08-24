@@ -1,12 +1,6 @@
-using FluentEmail.Core.Models;
-
 namespace Application.Shared.Contracts.Emails;
 
-public interface IEmailSender
+public interface IEmailSender<in TModel>
 {
-    Task<SendResponse> SendAsync<TModel>(
-        string to,
-        string subject,
-        string templatePath,
-        TModel model);
+    Task SendAsync(TModel model, CancellationToken ct);
 }

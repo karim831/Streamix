@@ -1,25 +1,23 @@
 using Application.Shared.Contracts.Emails;
+using Application.Shared.Contracts.Emails.Otps;
 using Application.Shared.Contracts.Persistence.Otps;
 using MassTransit;
 
 namespace Application.Messaging.Otps;
 
 public class SendOtpByEmailConsumer(
-    IOtpRepository otpRepository) : IConsumer<Batch<OtpCreated>>
+    IOtpRepository otpRepository,
+    IEmailSender<SendEmailOtpModel> sender) : IConsumer<EmailOtpCreated>
 {
-    public async Task Consume(ConsumeContext<Batch<OtpCreated>> context)
+    private const string Subject = "verification code";
+    
+    public async Task Consume(ConsumeContext<EmailOtpCreated> context)
     {
-        var taskList = new List<Task>();
-        foreach (var otpCreated in context.Message)
-        {
-            var otp = await otpRepository.GetAsync(otpCreated.Message.Email, context.CancellationToken);
+        var model = new SendEmailOtpModel(
+            Subject,
+            context.Message.Email, 
+            context.Message.Code);
 
-            if (otp is null)
-                return;
-            
-            taskList.Add(File.AppendAllTextAsync("test.mail", otp));
-        }
-
-        Task.WaitAll(taskList);
+        await sender.SendAsync(model, context.CancellationToken);
     }
 }

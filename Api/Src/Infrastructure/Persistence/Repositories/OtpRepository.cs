@@ -1,7 +1,7 @@
 using Application.Shared.Contracts.Persistence.Otps;
+using Infrastructure.Authentication.Otps;
 using Infrastructure.Options;
 using Infrastructure.Persistence.Contexts;
-using Infrastructure.Persistence.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -12,18 +12,18 @@ internal sealed class OtpRepository(
     IOptions<OtpOptions> otpOptions) : IOtpRepository
 {
     public async Task StoreAsync(
-        string email,
+        string destination,
         string codeHash,
         CancellationToken ct)
     {
         var expiresAt = DateTime.UtcNow.AddMinutes(otpOptions.Value.DurationInMin);
 
         await context.Database.ExecuteSqlInterpolatedAsync($"""
-                                                            INSERT INTO "OtpChallenges"
-                                                                ("Email", "CodeHash", "ExpiresAt", "Attempts")
+                                                            INSERT INTO otp."OtpChallenges"
+                                                                ("Destination", "CodeHash", "ExpiresAt", "Attempts")
                                                             VALUES
-                                                                ({email}, {codeHash}, {expiresAt}, {otpOptions.Value.MaxAttempts})
-                                                            ON CONFLICT ("Email")
+                                                                ({destination}, {codeHash}, {expiresAt}, {otpOptions.Value.MaxAttempts})
+                                                            ON CONFLICT ("Destination")
                                                             DO UPDATE SET
                                                                 "CodeHash" = EXCLUDED."CodeHash",
                                                                 "ExpiresAt" = EXCLUDED."ExpiresAt",
@@ -31,21 +31,12 @@ internal sealed class OtpRepository(
                                                             """, cancellationToken: ct);
     }
 
-    public Task<string?> GetAsync(string email, CancellationToken ct)
-        => context.Set<OtpChallenge>()
-            .Where(o =>
-                o.Email == email &&
-                o.ExpiresAt > DateTime.UtcNow &&
-                o.Attempts > 0)
-            .Select(o => o.CodeHash)
-            .FirstOrDefaultAsync(cancellationToken: ct);
-    
-    public async Task<string?> ConsumeAsync(string email, string codeHash, CancellationToken ct) 
+    public async Task<string?> ConsumeAsync(string destination, string codeHash, CancellationToken ct) 
         => await context.Database
             .SqlQuery<string>($"""
-                               UPDATE "OtpChallenges"
+                               UPDATE otp."OtpChallenges"
                                SET "Attempts" = "Attempts" - 1
-                               WHERE "Email" = {email}
+                               WHERE "Destination" = {destination}
                                  AND "ExpiresAt" > NOW()
                                  AND "Attempts" > 0
                                  AND "CodeHash" = {codeHash}

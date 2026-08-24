@@ -15,18 +15,18 @@ namespace Infrastructure.Persistence.Migrations
                 name: "otp");
 
             migrationBuilder.CreateTable(
-                name: "OtpChallenge",
+                name: "OtpChallenges",
                 schema: "otp",
                 columns: table => new
                 {
-                    Email = table.Column<string>(type: "character varying(320)", maxLength: 320, nullable: false),
+                    Destination = table.Column<string>(type: "character varying(320)", maxLength: 320, nullable: false),
                     CodeHash = table.Column<string>(type: "text", nullable: false),
                     ExpiresAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     Attempts = table.Column<int>(type: "integer", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_OtpChallenge", x => x.Email);
+                    table.PrimaryKey("PK_OtpChallenges", x => x.Destination);
                 });
         }
 
@@ -34,7 +34,7 @@ namespace Infrastructure.Persistence.Migrations
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "OtpChallenge",
+                name: "OtpChallenges",
                 schema: "otp");
         }
     }

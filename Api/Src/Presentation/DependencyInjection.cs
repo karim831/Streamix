@@ -1,6 +1,5 @@
 using System.Text.Json.Serialization;
 using Asp.Versioning;
-using Presentation.Extensions;
 
 namespace Presentation;
 
@@ -15,7 +14,6 @@ public static class DependencyInjection
                 .AddOpenApi()
                 .AddSignalRSupport()
                 .AddJsonOptions()
-                .AddValidation()
                 .AddApiVersioning();
 
             return services;
@@ -65,6 +63,10 @@ public static class DependencyInjection
             {
                 ops.ApiVersionReader = new UrlSegmentApiVersionReader();
                 ops.ReportApiVersions = true;
+            }).AddApiExplorer(ops =>
+            {
+                ops.GroupNameFormat = "'v'VVV";
+                ops.SubstituteApiVersionInUrl = true;
             });
 
             return services;

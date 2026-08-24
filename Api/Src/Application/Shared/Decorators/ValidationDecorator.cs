@@ -10,7 +10,7 @@ internal static class ValidationDecorator
 {
 
     internal class CommandHandler<TCommand>(
-        IList<IValidator<TCommand>> validators,
+        IEnumerable<IValidator<TCommand>> validators,
         ICommandHandler<TCommand> handler)
         : ICommandHandler<TCommand> 
         where TCommand : Command
@@ -27,7 +27,7 @@ internal static class ValidationDecorator
     }
 
     internal class CommandHandler<TCommand, TResponse>(
-        IList<IValidator<TCommand>> validators,
+        IEnumerable<IValidator<TCommand>> validators,
         ICommandHandler<TCommand, TResponse> handler) 
         : ICommandHandler<TCommand, TResponse> 
         where TCommand : Command
@@ -48,16 +48,18 @@ internal static class ValidationDecorator
 
     private static async Task<ValidationFailure[]> ValidateAsync<TCommand>(
         TCommand command,
-        IList<IValidator<TCommand>> validators,
+        IEnumerable<IValidator<TCommand>> validators,
         CancellationToken ct
     )
     {
-        if (!validators.Any())
+        var validatorArray = validators.ToArray();
+        
+        if (validatorArray.Length == 0)
             return [];
         
         var context = new ValidationContext<TCommand>(command);
 
-        var validationResults = await Task.WhenAll(validators.Select(v => v.ValidateAsync(context, ct)));
+        var validationResults = await Task.WhenAll(validatorArray.Select(v => v.ValidateAsync(context, ct)));
     
         var validationFailures = validationResults.Where(r => !r.IsValid).SelectMany(r => r.Errors).ToArray();
 

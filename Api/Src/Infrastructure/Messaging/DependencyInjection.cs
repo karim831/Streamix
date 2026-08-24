@@ -1,3 +1,4 @@
+using Application.Messaging.Otps;
 using Infrastructure.Persistence.Contexts;
 using MassTransit;
 using Microsoft.Extensions.Configuration;
@@ -12,7 +13,7 @@ internal static class DependencyInjection
         services.AddMassTransit((busConfigurator) =>
         {
             busConfigurator.AddConsumers(AssemblyRef.Ref, Application.AssemblyRef.Ref);
-            busConfigurator.SetSnakeCaseEndpointNameFormatter();
+            busConfigurator.SetKebabCaseEndpointNameFormatter();
             
             busConfigurator.UsingRabbitMq((context, cfg) =>
             {

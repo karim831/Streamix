@@ -102,7 +102,7 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Infrastructure.Persistence.Models.OtpChallenge", b =>
                 {
-                    b.Property<string>("Email")
+                    b.Property<string>("Destination")
                         .HasMaxLength(320)
                         .HasColumnType("character varying(320)");
 
@@ -116,9 +116,9 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.HasKey("Email");
+                    b.HasKey("Destination");
 
-                    b.ToTable("OtpChallenge", "otp");
+                    b.ToTable("OtpChallenges", "otp");
                 });
 
             modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.InboxState", b =>
@@ -165,7 +165,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Delivered");
 
-                    b.ToTable("InboxState", "outbox");
+                    b.ToTable("InboxStates", "outbox");
                 });
 
             modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.OutboxMessage", b =>
@@ -256,7 +256,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.HasIndex("InboxMessageId", "InboxConsumerId", "SequenceNumber")
                         .IsUnique();
 
-                    b.ToTable("OutboxMessage", "outbox");
+                    b.ToTable("OutboxMessages", "outbox");
                 });
 
             modelBuilder.Entity("MassTransit.EntityFrameworkCoreIntegration.OutboxState", b =>
@@ -286,7 +286,7 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Created");
 
-                    b.ToTable("OutboxState", "outbox");
+                    b.ToTable("OutboxStates", "outbox");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
