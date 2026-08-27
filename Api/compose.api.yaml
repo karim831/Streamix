@@ -1,0 +1,83 @@
+services:
+  streamix.volumes-init:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    user: root
+    command: >
+      sh -c "chown -R 1654:1654 /keys /tmp"
+    volumes:
+      - dataprotection-keys:/keys
+      - tmp-data:/tmp
+  
+  streamix.api:
+    container_name: streamix-api
+    image: streamix-api
+    build:
+      context: .
+      dockerfile: Dockerfile
+    expose:
+      - 5000
+    depends_on:
+      streamix.volumes-init:
+        condition: service_completed_successfully
+      streamix.database:
+        condition: service_healthy
+      streamix.redis:
+        condition: service_healthy
+      streamix.rabbitmq:
+        condition: service_healthy
+      streamix.mailpit:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_HTTP_PORTS: "5000"
+      
+      CONNECTIONSTRINGS__PGSQL: "Server=streamix.database;Port=5432;Database=Streamix;User Id=sa;Password=${POSTGRES_PASSWORD};TrustServerCertificate=True;"
+      CONNECTIONSTRINGS__REDIS: "streamix.redis:6379,password=${REDIS_PASSWORD}"
+      CONNECTIONSTRINGS__RABBITMQ: "amqp://sa:${RABBITMQ_PASSWORD}@streamix.rabbitmq:5672/"
+      
+      SMTP__HOST: "streamix.mailpit"
+      SMTP__PORT: 1025
+      SMTP__USERNAME: "${MP_SMTP_USERNAME}"
+      SMTP__PASSWORD: "${MP_SMTP_PASSWORD}"
+      
+      JWT__KEY: "${JWT_KEY}"
+      
+      OTP__KEY: "${OTP_KEY}"
+    volumes:
+      - dataprotection-keys:/home/app/.aspnet/DataProtection-Keys
+      - tmp-data:/app/tmp
+    networks:
+      - traefik
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      
+      - "traefik.docker.network=streamix-traefik"
+      
+      - "traefik.http.routers.api.rule=Host(`api.${DOMAIN}`)"
+      - "traefik.http.routers.api.entrypoints=web"
+      
+      - "traefik.http.services.api.loadbalancer.server.port=5000"
+      
+include:
+  - ./Src/Infrastructure/Persistence/compose.infrastructure.database.yaml
+  - ./Src/Infrastructure/Persistence/compose.infrastructure.redis.yaml
+  - ./Src/Infrastructure/Messaging/compose.infrastructure.rabbitmq.yaml
+  - ./Src/Infrastructure/Emails/compose.infrastructure.mailpit.yaml
+
+networks:
+  traefik:
+    name: streamix-traefik
+
+  backend:
+    name: streamix-backend
+
+volumes:
+  tmp-data:
+  dataprotection-keys:

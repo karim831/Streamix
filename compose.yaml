@@ -1,127 +1,30 @@
 ﻿services:
-  streamix.volumes-init:
-    image: mcr.microsoft.com/dotnet/aspnet:10.0
-    user: root
-    command: >
-      sh -c "chown -R 1654:1654 /keys /tmp"
-    volumes:
-      - dataprotection-keys:/keys
-      - tmp-data:/tmp
-  
-  streamix.api:
-    container_name: streamix-api
-    image: streamix-api
-    build:
-      context: ./Api
-      dockerfile: Dockerfile
+  traefik:
+    container_name: streamix-traefik
+    image: traefik:v3.7
     depends_on:
-      streamix.volumes-init:
-        condition: service_completed_successfully
-      streamix.database: 
-        condition: service_healthy
-      streamix.redis:
-        condition: service_healthy
-      streamix.rabbitmq:
-        condition: service_healthy
-      streamix.mailpit:
+      streamix.api:
         condition: service_healthy
     ports:
-      - "${API_HTTP_PORT}:5000"
-    environment:
-      ASPNETCORE_ENVIRONMENT: "Development"
-      ASPNETCORE_HTTP_PORTS: "${API_HTTP_PORT}"
-      
-      CONNECTIONSTRINGS__PGSQL: "Server=streamix.database;Port=5432;Database=Streamix;User Id=sa;Password=${POSTGRES_PASSWORD};TrustServerCertificate=True;"
-      CONNECTIONSTRINGS__REDIS: "streamix.redis:6379,password=${REDIS_PASSWORD}"
-      CONNECTIONSTRINGS__RABBITMQ: "rabbitmq://sa:${RABBITMQ_PASSWORD}@streamix.rabbitmq:5672/"
-      
-      SMTP__HOST: "streamix.mailpit"
-      SMTP__PORT: 1025
-      SMTP__USERNAME: "${MP_SMTP_USERNAME}"
-      SMTP__PASSWORD: "${MP_SMTP_PASSWORD}"
-      
-      JWT__KEY: "${JWT_KEY}"
-      
-      OTP__KEY: "${OTP_KEY}"
+      - "80:80"
     volumes:
-      - dataprotection-keys:/home/app/.aspnet/DataProtection-Keys
-      - tmp-data:/app/tmp
-      
-  streamix.database:
-    container_name: streamix-postgres
-    image: postgres:18
-    environment:
-      POSTGRES_DB: Streamix
-      POSTGRES_USER: sa
-      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
-    ports:
-      - "${POSTGRES_PORT}:5432"
-    volumes:
-      - postgres-data:/var/lib/postgresql
-    healthcheck: 
-      test: ["CMD-SHELL", "pg_isready -U sa -d Streamix"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 10s
-    
-  streamix.redis:
-    container_name: streamix-redis
-    image: redis:8
-    command: redis-server --requirepass "${REDIS_PASSWORD}"
-    ports:
-      - "${REDIS_PORT}:6379"
-    volumes:
-      - redis-data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 10s
-    
-  streamix.rabbitmq:
-    container_name: streamix-rabbitmq 
-    image: rabbitmq:management
-    environment:
-      RABBITMQ_DEFAULT_USER: sa
-      RABBITMQ_DEFAULT_PASS: "${RABBITMQ_PASSWORD}"
-    ports:
-      - "${RABBITMQ_PORT}:5672"
-      - "${RABBITMQ_MANAGEMENT_PORT}:15672"
-    volumes:
-      - rabbitmq-data:/var/lib/rabbitmq
-    healthcheck:
-      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 10s
-  
-  streamix.mailpit:
-    container_name: streamix-mailpit
-    image: axllent/mailpit:v1.31.0
-    environment:
-      MP_UI_AUTH: "${MP_UI_USERNAME}:${MP_UI_PASSWORD}"
-      MP_SMTP_AUTH: "${MP_SMTP_USERNAME}:${MP_SMTP_PASSWORD}"
-      MP_SMTP_AUTH_ALLOW_INSECURE: true
-      MP_DATABASE: /data/data.db
-    ports:
-      - ${MP_UI_PORT}:8025
-      - ${MP_SMTP_PORT}:1025
-    volumes:
-      - mailpit-data:/data
-    healthcheck:
-      test: [ "CMD", "/mailpit", "readyz" ]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 10s
-    
-volumes:
-  tmp-data:
-  dataprotection-keys:
-  postgres-data:
-  redis-data:
-  rabbitmq-data:
-  mailpit-data:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik:/etc/traefik
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.${DOMAIN}`)"
+      - "traefik.http.routers.dashboard.entrypoints=web"
+      - "traefik.http.routers.dashboard.service=api@internal"
+
+      - "traefik.http.routers.dashboard.middlewares=dashboard-auth"
+      - "traefik.http.middlewares.dashboard-auth.basicauth.users=${TRAEFIK_DASHBOARD_USERS}"
+
+networks:
+  traefik:
+    name: streamix-traefik
+
+include:
+  - ./Api/compose.api.yaml

@@ -1,4 +1,5 @@
 using Application.Shared.Contracts.Persistence;
+using Infrastructure.Options;
 using Infrastructure.Persistence.Contexts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,7 +16,7 @@ public static class DependencyInjection
 
         private IServiceCollection AddDatabaseContext(IConfiguration configuration)
         {
-            var connection = configuration.GetConnectionString(Database.Name);
+            var connection = configuration.GetConnectionString(ConnectionStrings.Database);
             services.AddDbContext<AppDbContext>(ops => ops.UseNpgsql(connection));
             
             return services;
@@ -27,11 +28,5 @@ public static class DependencyInjection
 
             return services;
         }
-    }
-    
-    
-    private static class Database
-    {
-        public const string Name = "PgSql";
     }
 }

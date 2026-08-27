@@ -1,0 +1,14 @@
+api: true
+
+providers:
+  docker:
+    exposedByDefault: false
+
+entryPoints:
+  web:
+    address: :80
+
+    observability:
+      accessLogs: true
+      metrics: true
+      tracing: true
