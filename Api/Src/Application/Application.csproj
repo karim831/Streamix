@@ -12,11 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Modules\" />
-    <Folder Include="Shared\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <Reference Include="FluentEmail.Core">
       <HintPath>..\..\..\..\..\..\..\.nuget\packages\fluentemail.core\3.0.2\lib\netstandard2.0\FluentEmail.Core.dll</HintPath>
     </Reference>

@@ -1,4 +1,6 @@
+using System.Reflection;
 using System.Text.Json.Serialization;
+using Application.Shared.Contracts.Configurators;
 using Asp.Versioning;
 
 namespace Presentation;
@@ -7,14 +9,19 @@ public static class DependencyInjection
 {
     extension(IServiceCollection services)
     {
-        public IServiceCollection AddPresentationServices(IConfiguration configuration)
+        public IServiceCollection ConfigureServices(IConfiguration configuration)
         {
             services
                 .AddCorsPolicy()
                 .AddOpenApi()
-                .AddSignalRSupport()
-                .AddJsonOptions()
-                .AddApiVersioning();
+                .ConfigureSignalR()
+                .ConfigureJsonSerialization()
+                .ConfigureApiVersioning()
+                .ApplyConfiguratorsFromAssemblies(
+                    configuration,
+                    AssemblyRef.Ref,
+                    Infrastructure.AssemblyRef.Ref,
+                    Application.AssemblyRef.Ref);
 
             return services;
         }
@@ -40,13 +47,13 @@ public static class DependencyInjection
             return services;
         }
 
-        private IServiceCollection AddSignalRSupport()
+        private IServiceCollection ConfigureSignalR()
         {
             services.AddSignalR();
             return services;
         }
 
-        private IServiceCollection AddJsonOptions()
+        private IServiceCollection ConfigureJsonSerialization()
         {
             services.ConfigureHttpJsonOptions(options =>
             {
@@ -57,7 +64,7 @@ public static class DependencyInjection
             return services;
         }
 
-        private IServiceCollection AddApiVersioning()
+        private IServiceCollection ConfigureApiVersioning()
         {
             services.AddApiVersioning(ops =>
             {
@@ -68,6 +75,29 @@ public static class DependencyInjection
                 ops.GroupNameFormat = "'v'VVV";
                 ops.SubstituteApiVersionInUrl = true;
             });
+
+            return services;
+        }
+
+        private IServiceCollection ApplyConfiguratorsFromAssemblies(
+            IConfiguration configuration,
+            params Assembly[] assemblies)
+        {
+            var types = assemblies
+                .SelectMany(assembly => assembly.GetTypes())
+                .Where(t =>
+                    typeof(IConfigurator).IsAssignableFrom(t) &&
+                    t is { IsAbstract: false, IsInterface: false });
+
+            foreach (var type in types)
+            {
+                var configurator = (IConfigurator)(
+                    Activator.CreateInstance(type)
+                    ?? throw new InvalidOperationException(
+                        $"Could not create configuration '{type.FullName}'."));
+
+                configurator.Configure(services, configuration);
+            }
 
             return services;
         }

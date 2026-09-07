@@ -1,0 +1,47 @@
+﻿name: streamix
+
+services: {}
+
+include:
+  - path: ./api/compose.yaml
+    env_file:
+      - ./envs/api.env
+      - ./envs/domain.env
+      - ./envs/postgres.env
+      - ./envs/redis.env
+      - ./envs/rabbitmq.env
+      - ./envs/smtp.env
+
+  - path: ./infrastructure/email/compose.yaml
+    env_file:
+      - ./envs/smtp.env
+
+  - path: ./infrastructure/messaging/compose.yaml
+    env_file:
+      - ./envs/rabbitmq.env
+
+  - path: ./infrastructure/persistence/database/compose.yaml
+    env_file:
+      - ./envs/postgres.env
+
+  - path: ./infrastructure/persistence/redis/compose.yaml
+    env_file:
+      - ./envs/redis.env
+
+  - path: ./traefik/compose.yaml
+    env_file:
+      - ./envs/domain.env
+
+networks:
+  traefik:
+    name: streamix-traefik
+  backend:
+    name: streamix-backend
+
+volumes:
+  tmp-data:
+  dataprotection-keys:
+  mailpit-data:
+  rabbitmq-data:
+  postgres-data:
+  redis-data:

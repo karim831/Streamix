@@ -1,4 +1,6 @@
-using Domain.Users;
+using System.Data;
+using System.Data.Common;
+using Domain.Identity.Users;
 using Humanizer;
 using MassTransit;
 using MassTransit.EntityFrameworkCoreIntegration;

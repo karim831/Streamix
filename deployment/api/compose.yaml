@@ -1,0 +1,68 @@
+name: streamix
+
+services:
+  streamix.volumes-init:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    user: root
+    command: >
+      sh -c "chown -R 1654:1654 /keys /tmp"
+    volumes:
+      - dataprotection-keys:/keys
+      - tmp-data:/tmp
+
+  streamix.api:
+    container_name: streamix-api
+    image: streamix-api
+    build:
+      context: ../../Api
+      dockerfile: Dockerfile
+    depends_on:
+      streamix.volumes-init:
+        condition: service_completed_successfully
+      streamix.database:
+        condition: service_healthy
+      streamix.redis:
+        condition: service_healthy
+      streamix.rabbitmq:
+        condition: service_healthy
+      streamix.mailpit:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_HTTP_PORTS: "${HTTP_PORT}"
+
+      CONNECTIONSTRINGS__PGSQL: "Server=${POSTGRES_HOST};Port=${POSTGRES_PORT};Database=${POSTGRES_DB};User Id=${POSTGRES_USER};Password=${POSTGRES_PASSWORD};TrustServerCertificate=True;"
+      CONNECTIONSTRINGS__REDIS: "${REDIS_HOST}:${REDIS_PORT},password=${REDIS_PASSWORD}"
+      CONNECTIONSTRINGS__RABBITMQ: "amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@${RABBITMQ_HOST}:${RABBITMQ_PORT}/"
+
+      SMTP__HOST: "${SMTP_HOST}"
+      SMTP__PORT: "${SMTP_PORT}"
+      SMTP__USERNAME: "${MP_SMTP_USERNAME}"
+      SMTP__PASSWORD: "${MP_SMTP_PASSWORD}"
+
+      JWT__KEY: "${JWT_KEY}"
+      JWT__VALIDISSUER: "api.${DOMAIN}"
+      JWT__VALIDAUDIENCE: "api.${DOMAIN}"
+
+      HASHER__KEY: "${HASHER_KEY}"
+
+      SESSIONTOKENCOOKIE__DOMAIN: "${DOMAIN}"
+
+    volumes:
+      - dataprotection-keys:/home/app/.aspnet/DataProtection-Keys
+      - tmp-data:/app/tmp
+    networks:
+      - traefik
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:${HTTP_PORT}/health || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=streamix-traefik"
+      - "traefik.http.routers.api.rule=Host(`api.${DOMAIN}`)"
+      - "traefik.http.routers.api.entrypoints=web"
+      - "traefik.http.services.api.loadbalancer.server.port=${HTTP_PORT}"

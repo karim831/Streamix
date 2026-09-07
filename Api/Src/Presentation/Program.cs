@@ -1,15 +1,10 @@
-using Application;
-using Infrastructure;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Presentation;
 using Presentation.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services
-    .AddPresentationServices(builder.Configuration)
-    .AddInfrastructureServices(builder.Configuration)
-    .AddApplicationServices();
+builder.Services.ConfigureServices(builder.Configuration);
 
 var app = builder.Build();
 

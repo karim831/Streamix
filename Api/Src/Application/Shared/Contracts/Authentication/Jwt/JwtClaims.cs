@@ -2,6 +2,9 @@ namespace Application.Shared.Contracts.Authentication.Jwt;
 
 public record JwtClaims(
     Guid UserId,
+    Guid Sid,
     string Email,
-    IReadOnlyList<string> Roles
-);
+    string SecurityStamp)
+{
+    public readonly IReadOnlyList<string> Roles = [];
+};

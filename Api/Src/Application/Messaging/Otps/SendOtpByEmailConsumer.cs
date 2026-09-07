@@ -6,7 +6,7 @@ using MassTransit;
 namespace Application.Messaging.Otps;
 
 public class SendOtpByEmailConsumer(
-    IOtpRepository otpRepository,
+    IOtpStore otpStore,
     IEmailSender<SendEmailOtpModel> sender) : IConsumer<EmailOtpCreated>
 {
     private const string Subject = "verification code";

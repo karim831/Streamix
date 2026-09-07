@@ -1,6 +1,5 @@
 using System.Net.Sockets;
 using Infrastructure.Emails.Exceptions;
-using Infrastructure.Options;
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.Options;
 using MimeKit;

@@ -1,0 +1,27 @@
+name: streamix
+
+services:
+  streamix.traefik:
+    container_name: streamix-traefik
+    image: traefik:v3.7
+    command:
+      - --configFile=/etc/traefik/static-config/config.yaml
+    depends_on:
+      streamix.api:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./static-config:/etc/traefik/static-config:ro
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.${DOMAIN}`)"
+      - "traefik.http.routers.dashboard.entrypoints=web"
+      - "traefik.http.routers.dashboard.service=api@internal"
+
+      - "traefik.http.routers.dashboard.middlewares=dashboard-auth"
+      - "traefik.http.middlewares.dashboard-auth.basicauth.users=${TRAEFIK_DASHBOARD_USERS}"

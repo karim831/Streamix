@@ -1,5 +1,5 @@
-using Application.Modules.Auth.CreateOtp.CreateEmailOtp;
-using Application.Shared.Contracts.Cqrs;
+using Application.Handlers.Auth.CreateOtp.CreateEmailOtp;
+using Application.Shared.Contracts.Handlers;
 using Asp.Versioning;
 using Presentation.Extensions;
 using Presentation.Groups.Shared.Contracts.MapperContract;
@@ -21,7 +21,7 @@ internal sealed class EmailOtpEndpointMapper : IEndpointMapper<AuthEndpointMappe
         ICommandHandler<CreateEmailOtpCommand> handler,
         CancellationToken ct)
     {
-        var result = await handler.Handle(command, ct);
+        var result = await handler.HandleAsync(command, ct);
 
         return result.Match(
             () => Results.Created(string.Empty, null),

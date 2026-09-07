@@ -1,7 +1,6 @@
 using Application.Shared.Contracts.Emails;
 using Application.Shared.Contracts.Emails.Otps;
 using Infrastructure.Emails.Templates;
-using Infrastructure.Options;
 using Microsoft.Extensions.Options;
 using MimeKit;
 

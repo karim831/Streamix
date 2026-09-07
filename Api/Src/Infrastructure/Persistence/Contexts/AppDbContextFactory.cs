@@ -14,7 +14,7 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
 
         optionsBuilder.UseNpgsql(
             "Server=localhost;" +
-            "Port=1433;Database=Streamix;" +
+            "Port=5432;Database=Streamix;" +
             "User Id=sa;" +
             $"Password={pgPassword};" +
             "TrustServerCertificate=True;");
