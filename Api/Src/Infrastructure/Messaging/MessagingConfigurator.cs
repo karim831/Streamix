@@ -1,5 +1,5 @@
 using Application.Shared.Contracts.Configurators;
-using Infrastructure.Persistence.Contexts;
+using Infrastructure.Persistence.PgSql.Contexts;
 using MassTransit;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

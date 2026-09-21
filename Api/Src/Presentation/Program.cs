@@ -13,7 +13,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwaggerUI(ops =>
     {
-        ops.SwaggerEndpoint("/openapi/v1.json", "Presentation | v1");
+        ops.SwaggerEndpoint("/openapi/v1.json", "Streamix | v1");
     });
 
     await app.MigrateDatabaseAsync();

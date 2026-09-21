@@ -1,7 +1,6 @@
-using Application.Handlers.Auth.Register;
 using FluentValidation;
 
-namespace Application.Modules.Auth.Register;
+namespace Application.Handlers.Auth.Register;
 
 
 internal sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand>

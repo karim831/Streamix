@@ -1,4 +1,4 @@
-namespace Infrastructure.Persistence;
+namespace Infrastructure;
 
 public static class ConnectionStrings
 {

@@ -1,13 +1,10 @@
 using Application.Shared.Contracts.Emails;
 using Application.Shared.Contracts.Emails.Otps;
-using Application.Shared.Contracts.Persistence.Otps;
 using MassTransit;
 
 namespace Application.Messaging.Otps;
 
-public class SendOtpByEmailConsumer(
-    IOtpStore otpStore,
-    IEmailSender<SendEmailOtpModel> sender) : IConsumer<EmailOtpCreated>
+public class SendOtpByEmailConsumer(IEmailSender<SendEmailOtpModel> sender) : IConsumer<EmailOtpCreated>
 {
     private const string Subject = "verification code";
     

@@ -2,7 +2,6 @@ using System.Reflection;
 using System.Text.Json.Serialization;
 using Application.Shared.Contracts.Configurators;
 using Asp.Versioning;
-
 namespace Presentation;
 
 public static class DependencyInjection
@@ -13,7 +12,7 @@ public static class DependencyInjection
         {
             services
                 .AddCorsPolicy()
-                .AddOpenApi()
+                .ConfigureOpenApi()
                 .ConfigureSignalR()
                 .ConfigureJsonSerialization()
                 .ConfigureApiVersioning()
@@ -25,7 +24,7 @@ public static class DependencyInjection
 
             return services;
         }
-
+        
         private IServiceCollection AddCorsPolicy()
         {
             // services.AddCors(options =>
@@ -47,6 +46,21 @@ public static class DependencyInjection
             return services;
         }
 
+        private IServiceCollection ConfigureOpenApi()
+        {
+            services.AddOpenApi(ops =>
+            {
+                ops.AddDocumentTransformer((document, _, _) =>
+                {
+                    document.Info.Title = "Streamix | v1";
+
+                    return Task.CompletedTask;
+                });
+            });
+
+            return services;
+        }
+        
         private IServiceCollection ConfigureSignalR()
         {
             services.AddSignalR();

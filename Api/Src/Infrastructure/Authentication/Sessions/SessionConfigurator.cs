@@ -11,8 +11,8 @@ internal sealed class SessionConfigurator : IConfigurator
     {
         services.AddOptions<SessionOptions>()
             .BindConfiguration(SessionOptions.SectionName);
-            
-        services.AddSingleton<ISessionTokenGenerator, SessionTokenGenerator>();
 
+
+        services.AddScoped<ISessionManager, SessionManager>();
     }
 }

@@ -12,11 +12,8 @@ internal sealed class HasherConfigurator : IConfigurator
     {
         services.Configure<HasherOptions>(
             configuration.GetSection(HasherOptions.SectionName));
-
-            
+        
         services.AddSingleton<HmacSha256Hasher>();
-        services.AddSingleton<IOtpHasher>(sp => sp.GetRequiredService<HmacSha256Hasher>());
-        services.AddSingleton<ISessionTokenHasher>(sp => sp.GetRequiredService<HmacSha256Hasher>());
 
     }
 }

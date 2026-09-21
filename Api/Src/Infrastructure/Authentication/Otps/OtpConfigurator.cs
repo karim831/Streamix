@@ -9,10 +9,9 @@ internal sealed class OtpConfigurator : IConfigurator
 {
     public void Configure(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSingleton<IOtpGenerator, OtpGenerator>();
-            
+        services.AddScoped<IOtpManager, OtpManager>();
+        
         services.Configure<OtpOptions>(
             configuration.GetSection(OtpOptions.SectionName));
-
     }
 }

@@ -1,7 +1,6 @@
-using Application.Handlers.Auth.CreateOtp.CreateEmailOtp;
 using FluentValidation;
 
-namespace Application.Modules.Auth.CreateOtp.CreateEmailOtp;
+namespace Application.Handlers.Auth.CreateOtp.CreateEmailOtp;
 
 public class CreateEmailOtpCommandValidator : AbstractValidator<CreateEmailOtpCommand>
 {

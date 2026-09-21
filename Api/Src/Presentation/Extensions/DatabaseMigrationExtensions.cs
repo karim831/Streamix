@@ -1,4 +1,4 @@
-using Infrastructure.Persistence.Contexts;
+using Infrastructure.Persistence.PgSql.Contexts;
 using Microsoft.EntityFrameworkCore;
 
 namespace Presentation.Extensions;

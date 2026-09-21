@@ -2,11 +2,8 @@ using Application.Shared.Contracts.Authentication.Jwt;
 using Application.Shared.Contracts.Authentication.Otps;
 using Application.Shared.Contracts.Authentication.Sessions;
 using Application.Shared.Contracts.Handlers;
-using Application.Shared.Contracts.Persistence.Otps;
-using Application.Shared.Contracts.Persistence.Sessions;
 using Application.Shared.Contracts.Persistence.UnitOfWork;
 using Application.Shared.Extensions;
-using Domain.Identity.Sessions;
 using Domain.Identity.Users;
 using Domain.Shared.Results;
 using Microsoft.AspNetCore.Identity;
@@ -15,11 +12,8 @@ namespace Application.Handlers.Auth.Register;
 
 internal sealed class RegisterCommandHandler(
     UserManager<User> userManager,
-    IOtpStore otpStore,
-    IOtpHasher otpHasher,
-    ISessionTokenGenerator sessionTokenGenerator,
-    ISessionTokenHasher sessionTokenHasher,
-    ISessionStore sessionStore,
+    IOtpManager otpManager,
+    ISessionManager sessionManager,
     IJwtTokenGenerator jwtTokenGenerator,
     IUnitOfWork unitOfWork)
     : ICommandHandler<RegisterCommand, RegisterResponse>
@@ -31,12 +25,10 @@ internal sealed class RegisterCommandHandler(
         var exists = await userManager.ExistsByEmailAsync(command.Email, ct);
         if (exists)
             return UserErrorDescriber.EmailAlreadyExists;
-        
-        var otpHash = await otpStore.ConsumeAsync(command.Email, ct);
 
-        if (otpHash is null || !otpHasher.Verify(otpHash, command.OtpCode))
+        if(!await otpManager.VerifyAsync(command.Email, command.OtpCode, ct))
             return UserErrorDescriber.OtpIsInvalid;
-        
+            
         var user = new User
         {
             Id = Guid.CreateVersion7(),
@@ -49,24 +41,14 @@ internal sealed class RegisterCommandHandler(
         
         await userManager.CreateAsync(user, command.Password);
         
-        var generatedSessionToken = sessionTokenGenerator.Generate(command.RememberMe);
-
-        var session = new Session
-        {
-            Id = Guid.CreateVersion7(),
-            SecretHash = sessionTokenHasher.Hash(generatedSessionToken.Secret),
-            ExpiresAt = generatedSessionToken.ExpiresAt,
-            User = user
-        };
-
-        sessionStore.Add(session);
+        var createdSession = sessionManager.Create(user, command.RememberMe);
 
         await transaction.CommitAsync(ct);
 
         var jwtToken = jwtTokenGenerator.GenerateToken(
             new JwtClaims(
                 user.Id,
-                session.Id,
+                createdSession.Session.Id,
                 user.Email!,
                 user.SecurityStamp!));
 
@@ -78,9 +60,9 @@ internal sealed class RegisterCommandHandler(
                 new AuthenticationResponse(
                     jwtToken.Value,
                     jwtToken.ExpiresAt,
-                    generatedSessionToken.Secret,
+                    createdSession.Token,
                     command.RememberMe 
-                        ? generatedSessionToken.ExpiresAt 
+                        ? createdSession.Session.ExpiresAt 
                         : null
                     )));
     }

@@ -1,12 +1,10 @@
 using System.Security.Cryptography;
 using System.Text;
-using Application.Shared.Contracts.Authentication.Otps;
-using Application.Shared.Contracts.Authentication.Sessions;
 using Microsoft.Extensions.Options;
 
 namespace Infrastructure.Hashers;
 
-internal sealed class HmacSha256Hasher(IOptions<HasherOptions> options) : IOtpHasher, ISessionTokenHasher
+internal sealed class HmacSha256Hasher(IOptions<HasherOptions> options) 
 {
     private readonly byte[] _key = Convert.FromBase64String(options.Value.Key);
 
