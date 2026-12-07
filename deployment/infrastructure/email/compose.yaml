@@ -10,6 +10,7 @@ services:
       MP_SMTP_AUTH_ALLOW_INSECURE: true
       MP_DATABASE: /data/data.db
     ports:
+      - "${SMTP_PORT}:${SMTP_PORT}"
       - "8025:8025"
     volumes:
       - mailpit-data:/data

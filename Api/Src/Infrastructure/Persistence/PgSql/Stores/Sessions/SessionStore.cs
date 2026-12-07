@@ -1,4 +1,4 @@
-using Domain.Identity.Sessions;
+using Core.Entities.Identity;
 using Infrastructure.Persistence.PgSql.Contexts;
 
 namespace Infrastructure.Persistence.PgSql.Stores.Sessions;

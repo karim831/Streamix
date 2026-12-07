@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using Infrastructure.Emails.Exceptions;
+using MailKit;
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.Options;
 using MimeKit;
@@ -9,6 +10,8 @@ namespace Infrastructure.Emails;
 internal sealed class SmtpClientService(
     IOptions<SmtpOptions> options)
 {
+    private SmtpOptions SmtpOptions => options.Value;
+    
     public async Task SendAsync(
         MimeMessage message,
         CancellationToken cancellationToken)
@@ -18,13 +21,13 @@ internal sealed class SmtpClientService(
         try
         {
             await client.ConnectAsync(
-                options.Value.Host,
-                options.Value.Port,
+                SmtpOptions.Host,
+                SmtpOptions.Port,
                 cancellationToken: cancellationToken);
 
             await client.AuthenticateAsync(
-                options.Value.UserName,
-                options.Value.Password,
+                SmtpOptions.UserName,
+                SmtpOptions.Password,
                 cancellationToken);
 
             await client.SendAsync(

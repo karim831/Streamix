@@ -1,4 +1,3 @@
-using Application.Handlers.Auth.Register;
 using Application.Shared.Contracts.Configurators;
 using Application.Shared.Contracts.Decorations;
 using Application.Shared.Contracts.Handlers;

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Presentation;
-using Presentation.Extensions;
+using Presentation.Shared.Database;
+using Presentation.Shared.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +11,7 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().WithDocumentPerVersion();
     app.UseSwaggerUI(ops =>
     {
         ops.SwaggerEndpoint("/openapi/v1.json", "Streamix | v1");
@@ -19,7 +20,12 @@ if (app.Environment.IsDevelopment())
     await app.MigrateDatabaseAsync();
 }
 
+app.UseExceptionHandler();
+
+app.UseCors();
 app.UseAuthentication();
+app.UseAuthorization();
+
 
 app.MapEndpoints();
 app.MapHealthChecks("/health", new HealthCheckOptions()

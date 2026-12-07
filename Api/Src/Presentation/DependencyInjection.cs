@@ -2,6 +2,8 @@ using System.Reflection;
 using System.Text.Json.Serialization;
 using Application.Shared.Contracts.Configurators;
 using Asp.Versioning;
+using Presentation.Shared.Results.ExceptionsHandlers;
+
 namespace Presentation;
 
 public static class DependencyInjection
@@ -10,53 +12,29 @@ public static class DependencyInjection
     {
         public IServiceCollection ConfigureServices(IConfiguration configuration)
         {
+            var assemblies = new[]
+            {
+                AssemblyRef.Ref,
+                Infrastructure.AssemblyRef.Ref,
+                Application.AssemblyRef.Ref
+            };
+            
             services
-                .AddCorsPolicy()
-                .ConfigureOpenApi()
                 .ConfigureSignalR()
                 .ConfigureJsonSerialization()
-                .ConfigureApiVersioning()
-                .ApplyConfiguratorsFromAssemblies(
-                    configuration,
-                    AssemblyRef.Ref,
-                    Infrastructure.AssemblyRef.Ref,
-                    Application.AssemblyRef.Ref);
+                .ConfigureGlobalExceptions()
+                .ApplyConfiguratorsFromAssemblies(configuration, assemblies);
 
             return services;
         }
-        
-        private IServiceCollection AddCorsPolicy()
-        {
-            // services.AddCors(options =>
-            // {
-            //     options.AddDefaultPolicy((policy) =>
-            //     {
-            //         var provider = services.BuildServiceProvider();
-            //         
-            //         var clientAppOptions = provider.GetRequiredService<IOptions<ClientAppOptions>>().Value;
-            //         
-            //         policy
-            //             .WithOrigins(clientAppOptions.BaseUrl)
-            //             .AllowAnyHeader()
-            //             .AllowAnyMethod()
-            //             .AllowCredentials();
-            //     });
-            // });
-            //
-            return services;
-        }
 
-        private IServiceCollection ConfigureOpenApi()
+        private IServiceCollection ConfigureGlobalExceptions()
         {
-            services.AddOpenApi(ops =>
-            {
-                ops.AddDocumentTransformer((document, _, _) =>
-                {
-                    document.Info.Title = "Streamix | v1";
-
-                    return Task.CompletedTask;
-                });
-            });
+            services.Configure<RouteHandlerOptions>(o => o.ThrowOnBadRequest = true);
+            
+            services.AddSingleton<IProblemDetailsWriter, ApiErrorResultProblemDetailsWriter>(); // before AddProblemDetails
+            services.AddProblemDetails();
+            services.AddExceptionHandler<GlobalExceptionHandler>();
 
             return services;
         }
@@ -73,29 +51,13 @@ public static class DependencyInjection
             {
                 options.SerializerOptions.DefaultIgnoreCondition =
                     JsonIgnoreCondition.WhenWritingNull;
+                
             });
 
             return services;
         }
 
-        private IServiceCollection ConfigureApiVersioning()
-        {
-            services.AddApiVersioning(ops =>
-            {
-                ops.ApiVersionReader = new UrlSegmentApiVersionReader();
-                ops.ReportApiVersions = true;
-            }).AddApiExplorer(ops =>
-            {
-                ops.GroupNameFormat = "'v'VVV";
-                ops.SubstituteApiVersionInUrl = true;
-            });
-
-            return services;
-        }
-
-        private IServiceCollection ApplyConfiguratorsFromAssemblies(
-            IConfiguration configuration,
-            params Assembly[] assemblies)
+        private IServiceCollection ApplyConfiguratorsFromAssemblies(IConfiguration configuration, Assembly[] assemblies)
         {
             var types = assemblies
                 .SelectMany(assembly => assembly.GetTypes())

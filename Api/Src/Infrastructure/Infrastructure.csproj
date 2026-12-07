@@ -12,28 +12,23 @@
     <PackageReference Include="AspNetCore.HealthChecks.NpgSql" Version="9.0.0" />
     <PackageReference Include="AspNetCore.HealthChecks.Redis" Version="9.0.0" />
     <PackageReference Include="Dapper" Version="2.1.79" />
-    <PackageReference Include="MailKit" Version="4.17.0" />
+    <PackageReference Include="MailKit" Version="5.0.0" />
     <PackageReference Include="MassTransit.EntityFrameworkCore" Version="8.5.10" />
     <PackageReference Include="MassTransit.RabbitMQ" Version="8.5.10" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
+    <PackageReference Include="MimeKit" Version="5.0.0" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageReference Include="RazorBlade" Version="1.0.0" />
+    <PackageReference Include="Refit.HttpClientFactory" Version="16.3.0" />
     <PackageReference Include="StackExchange.Redis" Version="3.1.13" />
   </ItemGroup>
-
-
+  
   <ItemGroup>
     <ProjectReference Include="..\Application\Application.csproj" />
   </ItemGroup>
-
-
+  
   <ItemGroup>
-    <None Include="Emails\Otps\Shared\_ViewImports.cshtml" />
-  </ItemGroup>
-
-
-  <ItemGroup>
-    <Folder Include="Persistence\PgSql\" />
+    <Folder Include="Persistence\Redis\Stores\Otps\" />
   </ItemGroup>
   
 </Project>

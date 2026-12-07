@@ -10,12 +10,14 @@ internal class SendEmailOtpSender(
     SmtpClientService clientService,
     IOptions<SmtpOptions> options) : IEmailSender<SendEmailOtpModel>
 {
+    private SmtpOptions SmtpOptions => options.Value;
+    
     public async Task SendAsync(SendEmailOtpModel model, CancellationToken ct)
     {
         var template = new SendEmailOtpTemplate(model);
         
         var message = new MimeMessage();
-        message.From.Add(new MailboxAddress(options.Value.SenderName, options.Value.EmailSender));
+        message.From.Add(new MailboxAddress(SmtpOptions.SenderName, SmtpOptions.EmailSender));
         message.To.Add(new MailboxAddress(model.RecipientEmail, model.RecipientEmail));
         message.Subject = model.Subject;
         

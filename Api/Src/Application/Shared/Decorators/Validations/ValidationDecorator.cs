@@ -1,6 +1,6 @@
 using Application.Shared.Contracts.Handlers;
-using Domain.Shared.Results;
-using Domain.Shared.Results.Errors;
+using Core.Results;
+using Core.Results.Errors;
 using FluentValidation;
 using FluentValidation.Results;
 
@@ -31,7 +31,6 @@ internal static class ValidationDecorator
         ICommandHandler<TCommand, TResponse> handler) 
         : ICommandHandler<TCommand, TResponse> 
         where TCommand : Command
-        where TResponse : Response
     {
         public async Task<Result<TResponse>> HandleAsync(TCommand command, CancellationToken ct)
         {

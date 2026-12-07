@@ -1,4 +1,4 @@
-using Domain.Identity.Users;
+using Core.Entities.Identity;
 
 namespace Application.Shared.Contracts.Authentication.Sessions;
 

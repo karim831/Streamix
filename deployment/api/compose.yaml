@@ -27,6 +27,8 @@ services:
         condition: service_healthy
       streamix.mailpit:
         condition: service_healthy
+    ports:
+      - "${HTTP_PORT}:${HTTP_PORT}"
     environment:
       ASPNETCORE_ENVIRONMENT: "Development"
       ASPNETCORE_HTTP_PORTS: "${HTTP_PORT}"
@@ -43,10 +45,10 @@ services:
       JWT__KEY: "${JWT_KEY}"
       JWT__VALIDISSUER: "api.${DOMAIN}"
       JWT__VALIDAUDIENCE: "api.${DOMAIN}"
-
-      HASHER__KEY: "${HASHER_KEY}"
-
-      SESSIONTOKENCOOKIE__DOMAIN: "${DOMAIN}"
+      
+      CORS__SERVERDOMAIN: "${DOMAIN}"
+      CORS__ORIGINS__0__ORIGIN: "${URL_SCHEME}://app.${DOMAIN}"
+      ALLOWEDHOSTS: "api.${DOMAIN};localhost"
 
     volumes:
       - dataprotection-keys:/home/app/.aspnet/DataProtection-Keys

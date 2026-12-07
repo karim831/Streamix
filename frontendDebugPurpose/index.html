@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>test passkey</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; }
+    textarea { width: 100%; height: 18rem; padding: .5rem; box-sizing: border-box; font-family: monospace; }
+    button { margin-top: 1rem; padding: .6rem 1.2rem; cursor: pointer; }
+    .status { margin-top: 1rem; font-weight: 600; }
+    pre { background: #f4f4f4; padding: 1rem; overflow-x: auto; }
+    section { margin-bottom: 3rem; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+<section id="attestation">
+  <h1>Register: navigator.credentials.create()</h1>
+  <p>Paste the creation options JSON returned by your endpoint.</p>
+
+  <textarea id="create-options" spellcheck="false">{
+  "rp": { "name": "streamix.localhost", "id": "streamix.localhost" },
+  "user": {
+    "id": "MDFhMTAxYWEtNzM0Yy03MDYyLThkODMtYTc4YWQ5NWJmOGQw",
+    "name": "john.doe@example.com",
+    "displayName": "John Doe"
+  },
+  "challenge": "cMuJBqzkTEEymhCrSXvIalZ5VuNxUz_ds9mJ5Sedm10",
+  "pubKeyCredParams": [
+    { "type": "public-key", "alg": -7 },
+    { "type": "public-key", "alg": -257 }
+  ],
+  "timeout": 300000,
+  "excludeCredentials": [],
+  "authenticatorSelection": {
+    "residentKey": "preferred",
+    "requireResidentKey": false,
+    "userVerification": "required"
+  },
+  "hints": [],
+  "attestationFormats": []
+}</textarea>
+
+  <button id="create">Call credentials.create()</button>
+  <div id="create-status" class="status"></div>
+  <pre id="create-output"></pre>
+</section>
+
+<section id="assertion">
+  <h1>Sign in: navigator.credentials.get()</h1>
+  <p>Paste the assertion options JSON returned by your options endpoint.</p>
+
+  <textarea id="get-options" spellcheck="false">{
+  "challenge": "TjdqMOrXVK716NLh5YQgRs2Da5TxQ_gu6MCf2-52v1k",
+  "timeout": 300000,
+  "rpId": "streamix.localhost",
+  "allowCredentials": [
+    {
+      "type": "public-key",
+      "id": "p4dOyKBUM2XnvToyuesPNlLZ1PE6xrJ0d4WXx-28CRM",
+      "transports": ["nfc"]
+    }
+  ],
+  "userVerification": "required",
+  "hints": []
+}</textarea>
+
+  <button id="get">Call credentials.get()</button>
+  <div id="get-status" class="status"></div>
+
+  <label>Credential (the object)</label>
+  <pre id="get-output"></pre>
+
+  <label>Sign-in request body (credential as a string, matching your <code>string Credential</code>)</label>
+  <pre id="get-body"></pre>
+</section>
+
+<script>
+  // Parses the textarea. If the server returned a JSON *string* (escaped JSON),
+  // the first parse yields a string, so parse once more.
+  function readJson(id) {
+    let value = JSON.parse(document.getElementById(id).value);
+    if (typeof value === "string") value = JSON.parse(value);
+    return value;
+  }
+
+  document.getElementById("create").addEventListener("click", async () => {
+    const statusEl = document.getElementById("create-status");
+    const outputEl = document.getElementById("create-output");
+    statusEl.textContent = "Waiting for authenticator...";
+    outputEl.textContent = "";
+
+    try {
+      // Converts base64url fields (challenge, user.id, ...) into ArrayBuffers
+      const publicKey = PublicKeyCredential.parseCreationOptionsFromJSON(readJson("create-options"));
+      const credential = await navigator.credentials.create({ publicKey });
+
+      statusEl.textContent = "Success";
+      outputEl.textContent = JSON.stringify(credential.toJSON(), null, 2);
+    } catch (err) {
+      statusEl.textContent = `${err.name}: ${err.message}`;
+      outputEl.textContent = err.stack ?? String(err);
+    }
+  });
+
+  document.getElementById("get").addEventListener("click", async () => {
+    const statusEl = document.getElementById("get-status");
+    const outputEl = document.getElementById("get-output");
+    const bodyEl = document.getElementById("get-body");
+    statusEl.textContent = "Waiting for authenticator...";
+    outputEl.textContent = "";
+    bodyEl.textContent = "";
+
+    try {
+      const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(readJson("get-options"));
+      const credential = await navigator.credentials.get({ publicKey });
+      const json = credential.toJSON();
+
+      statusEl.textContent = "Success";
+      outputEl.textContent = JSON.stringify(json, null, 2);
+
+      // Ready to paste into your .http file / Postman
+      bodyEl.textContent = JSON.stringify(
+              { credential: JSON.stringify(json), rememberMe: false },
+              null,
+              2);
+    } catch (err) {
+      statusEl.textContent = `${err.name}: ${err.message}`;
+      outputEl.textContent = err.stack ?? String(err);
+    }
+  });
+</script>
+</body>
+</html>

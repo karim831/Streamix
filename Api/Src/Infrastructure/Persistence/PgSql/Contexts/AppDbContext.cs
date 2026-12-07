@@ -1,4 +1,4 @@
-using Domain.Identity.Users;
+using Core.Entities.Identity;
 using Humanizer;
 using MassTransit;
 using MassTransit.EntityFrameworkCoreIntegration;
@@ -13,7 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        
+ 
         modelBuilder.ApplyConfigurationsFromAssembly(AssemblyRef.Ref);
         
         modelBuilder.AddOutboxMessageEntity(tb => tb.ToTable(nameof(OutboxMessage).Pluralize(), "outbox"));

@@ -9,9 +9,11 @@ internal sealed class EmailConfigurator : IConfigurator
 {
     public void Configure(IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<SmtpOptions>(
-            configuration.GetSection(SmtpOptions.SectionName));
-            
+        services.AddOptions<SmtpOptions>()
+            .BindConfiguration(SmtpOptions.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        
         services.AddSingleton<SmtpClientService>();
             
         services.Scan(s =>

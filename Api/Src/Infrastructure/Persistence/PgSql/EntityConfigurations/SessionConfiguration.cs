@@ -1,4 +1,4 @@
-using Domain.Identity.Sessions;
+using Core.Entities.Identity;
 using Humanizer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
